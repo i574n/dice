@@ -563,7 +563,7 @@ test system_rolls_cover_every_value_and_stay_in_range =
     clear 0
     ?= bound_of max ?|
     | Ok b =>
-        :~ ^ tally (sequence : i32) : () =
+        :~ ^ count_from (sequence : i32) : () =
             ? sequence < 216 ?>
                 := faces =
                     [ face_of_digit (sequence / 36); face_of_digit (sequence / 6 % 6); face_of_digit (sequence % 6) ]
@@ -572,8 +572,8 @@ test system_rolls_cover_every_value_and_stay_in_range =
                     | Some value => value
                     | None => 0
                 set counts slot (index counts slot + 1)
-                tally (sequence + 1)
-        tally 0
+                count_from (sequence + 1)
+        count_from 0
     | Error _ => ()
     :~ ^ spread (i : i32) (low : i32) (high : i32) : i32 * i32 =
         ? i > max
