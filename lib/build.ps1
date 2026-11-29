@@ -29,7 +29,7 @@ if (!$fast -and !$SkipNotebook) {
     try { $roundTrip = @(& $mix test test/spiral/document_test.exs --only dice_corpus 2>&1 | ForEach-Object { "$_" }); $roundTripExit = $LASTEXITCODE }
     finally { Pop-Location }
     $roundTrip | Select-Object -Last 4 | ForEach-Object { Write-Output "dice/lib/build.ps1 / document round trip / $_" }
-    if ($roundTripExit -ne 0 -or -not ($roundTrip -match '\b[1-9]\d* tests?, 0 failures')) {
+    if ($roundTripExit -ne 0 -or -not ($roundTrip -match '\b[1-9]\d* tests?, 0 failures|^Result: [1-9]\d* passed\b')) {
         throw "CELLS-FAILED dice/lib / the document round trip over this checkout exited $roundTripExit or ran no test"
     }
 }
