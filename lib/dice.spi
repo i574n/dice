@@ -1,5 +1,5 @@
 /// # dice (Dice)
-test dice_dice static =
+:# dice_dice static =
     :< testing
 
 :< sm'_operators
@@ -44,11 +44,11 @@ test dice_dice static =
 ///> zig
 ///> gleam
 ///> pascal
-test every_face_round_trips_through_its_pips =
+:# every_face_round_trips_through_its_pips =
     := ~low = 0u8
     (
-        listm.map (pips >> face_of_pips) [ One; Two; Three; Four; Five; Six ]
-        |> listm.map (optionm.map pips),
+        listm::map (pips >> face_of_pips) [ One; Two; Three; Four; Five; Six ]
+        |> listm::map (optionm::map pips),
         face_of_pips low,
         face_of_pips (low + 7u8)
     )
@@ -81,7 +81,7 @@ test every_face_round_trips_through_its_pips =
 ///> zig
 ///> gleam
 ///> pascal
-test every_face_takes_the_same_share_of_the_bytes =
+:# every_face_takes_the_same_share_of_the_bytes =
     face_counts ()
     |> _assert_eq (;[ 42i32; 42; 42; 42; 42; 42; 4 ] : array i32)
 
@@ -93,7 +93,7 @@ test every_face_takes_the_same_share_of_the_bytes =
     | AboveLargest : t * t
 
 := ^ largest_from \* t {number}. (p : t) : t =
-    ? p > (limit.max : t) / 6 ?> p |: largest_from (p * 6)
+    ? p > (limit::max : t) / 6 ?> p |: largest_from (p * 6)
 
 := largest_bound \* t {number}. () : t =
     largest_from 1
@@ -128,7 +128,7 @@ test every_face_takes_the_same_share_of_the_bytes =
 ///> zig
 ///> gleam
 ///> pascal
-test largest_bound_is_the_largest_power_of_six_of_the_type =
+:# largest_bound_is_the_largest_power_of_six_of_the_type =
     ((largest_bound () : i32), (largest_bound () : u64), (largest_bound () : u8))
     |> _assert_eq (362797056i32, 4738381338321616896u64, 216u8)
 
@@ -141,7 +141,7 @@ test largest_bound_is_the_largest_power_of_six_of_the_type =
 ///> zig
 ///> gleam
 ///> pascal
-test bound_of_rejects_empty_and_oversized_ranges =
+:# bound_of_rejects_empty_and_oversized_ranges =
     := ~zero = 0u64
     := ~over = 4738381338321616897u64
     := text (r : result (bound u64) (bound_error u64)) =
@@ -169,7 +169,7 @@ test bound_of_rejects_empty_and_oversized_ranges =
 ///> zig
 ///> gleam
 ///> pascal
-test dice_count_is_the_fewest_dice_that_reach_the_bound =
+:# dice_count_is_the_fewest_dice_that_reach_the_bound =
     := ~one = 1i32
     (
         count_of one,
@@ -181,7 +181,7 @@ test dice_count_is_the_fewest_dice_that_reach_the_bound =
     |> _assert_eq (1i32, 2i32, 6i32, 11i32, 24i32)
 
 ///> zig
-test a_raw_number_is_not_a_bound fails ETY - TermError "Unification failure" =
+:# a_raw_number_is_not_a_bound fails ETY - TermError "Unification failure" =
     dice_count 36u64
 
 /// ## hand
@@ -205,12 +205,12 @@ test a_raw_number_is_not_a_bound fails ETY - TermError "Unification failure" =
             ?= face_of_pips r ?|
             | Some f => go rest (f :: acc)
             | None => None
-        | [] => Some (listm.rev acc)
+        | [] => Some (listm::rev acc)
     go rolls []
 
 := roll_within_bounds \* t {number}. (max : t) (rolls : list u8) : option t =
     ?= bound_of max, faces_of_pips rolls ?|
-    | Ok b, Some hand => hand_value b (listm.length hand) hand
+    | Ok b, Some hand => hand_value b (listm::length hand) hand
     | _ => None
 
 ///> rust
@@ -222,7 +222,7 @@ test a_raw_number_is_not_a_bound fails ETY - TermError "Unification failure" =
 ///> zig
 ///> gleam
 ///> pascal
-test roll_within_bounds =
+:# roll_within_bounds =
     roll_within_bounds 2000i32 [ 1; 5; 4; 4; 5 ]
     |> _assert_eq (Some 995)
 
@@ -235,7 +235,7 @@ test roll_within_bounds =
 ///> zig
 ///> gleam
 ///> pascal
-test roll_within_bounds_2 =
+:# roll_within_bounds_2 =
     roll_within_bounds 2000i32 [ 2; 2; 6; 4; 5 ]
     |> _assert_eq (Some 1715)
 
@@ -248,7 +248,7 @@ test roll_within_bounds_2 =
 ///> zig
 ///> gleam
 ///> pascal
-test roll_within_bounds_3 =
+:# roll_within_bounds_3 =
     roll_within_bounds 2000i32 [ 4; 1; 1; 2; 3 ]
     |> _assert_eq None
 
@@ -261,7 +261,7 @@ test roll_within_bounds_3 =
 ///> zig
 ///> gleam
 ///> pascal
-test roll_within_bounds_rejects_a_face_that_no_die_has =
+:# roll_within_bounds_rejects_a_face_that_no_die_has =
     (roll_within_bounds 2000i32 [ 1; 7; 1 ], roll_within_bounds 2000i32 [ 0; 1 ], roll_within_bounds 0i32 [ 1 ])
     |> _assert_eq (None, None, None)
 
@@ -274,7 +274,7 @@ test roll_within_bounds_rejects_a_face_that_no_die_has =
 ///> zig
 ///> gleam
 ///> pascal
-test roll_within_bounds_never_overflows_a_long_hand =
+:# roll_within_bounds_never_overflows_a_long_hand =
     roll_within_bounds 4738381338321616896u64
         [ 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6; 6 ]
     |> _assert_eq None
@@ -283,7 +283,7 @@ test roll_within_bounds_never_overflows_a_long_hand =
 
 :~ ^ pair_results (firsts : list u8) (acc : list (option i32)) : list (option i32) =
     ?= firsts ?|
-    | a :: rest => pair_results rest (listm.fold (\ acc b => roll_within_bounds 20i32 [ a; b ] :: acc) acc (faces 1))
+    | a :: rest => pair_results rest (listm::fold (\ acc b => roll_within_bounds 20i32 [ a; b ] :: acc) acc (faces 1))
     | [] => acc
 
 :~ ^ occurrences (v : i32) (results : list (option i32)) (n : i32) : i32 =
@@ -304,9 +304,9 @@ test roll_within_bounds_never_overflows_a_long_hand =
 ///> zig
 ///> gleam
 ///> pascal
-test every_two_roll_sequence_maps_to_one_value_so_accepted_rolls_are_uniform =
+:# every_two_roll_sequence_maps_to_one_value_so_accepted_rolls_are_uniform =
     := results = pair_results (faces 1) []
-    := rejected = listm.fold (\ n r => ?= r ?| Some _ => n | None => n + 1i32) 0i32 results
+    := rejected = listm::fold (\ n r => ?= r ?| Some _ => n | None => n + 1i32) 0i32 results
     (values_seen_once 1i32 results, rejected) |> _assert_eq (!+, 16i32)
 
 /// ## sources
@@ -398,7 +398,7 @@ test every_two_roll_sequence_maps_to_one_value_so_accepted_rolls_are_uniform =
     ? value < whole ?> Ok (value % max + 1) |: Error (pool { value = value - whole; range = range - whole })
 
 := with_die \* t {number}. ((pool { value range }) : pool t) (f : face) : pool t =
-    ? range > (limit.max : t) / 6
+    ? range > (limit::max : t) / 6
     ?> pool { value = digit f; range = 6 }
     |: pool { value = value * 6 + digit f; range = range * 6 }
 
@@ -432,7 +432,7 @@ test every_two_roll_sequence_maps_to_one_value_so_accepted_rolls_are_uniform =
 ///> zig
 ///> gleam
 ///> pascal
-test a_replayed_hand_reads_its_newest_die_first =
+:# a_replayed_hand_reads_its_newest_die_first =
     roll_value Slide 2000i32 (replayed [ Five; Four; Four; Five; One ])
     |> _assert_eq 995
 
@@ -445,7 +445,7 @@ test a_replayed_hand_reads_its_newest_die_first =
 ///> zig
 ///> gleam
 ///> pascal
-test sliding_keeps_the_newest_dice_after_a_rejection =
+:# sliding_keeps_the_newest_dice_after_a_rejection =
     roll_value Slide 2000i32 (replayed [ Five; Four; Four; Five; Two; Two ])
     |> _assert_eq 1678
 
@@ -458,7 +458,7 @@ test sliding_keeps_the_newest_dice_after_a_rejection =
 ///> zig
 ///> gleam
 ///> pascal
-test the_largest_bound_accepts_the_highest_hand =
+:# the_largest_bound_accepts_the_highest_hand =
     roll_value Fresh 4738381338321616896u64 (replayed [ Six ])
     |> _assert_eq 4738381338321616896u64
 
@@ -471,7 +471,7 @@ test the_largest_bound_accepts_the_highest_hand =
 ///> zig
 ///> gleam
 ///> pascal
-test a_single_die_bound_keeps_only_the_lowest_face =
+:# a_single_die_bound_keeps_only_the_lowest_face =
     roll_value Fresh 1i32 (replayed [ Six; Four; One ])
     |> _assert_eq 1i32
 
@@ -484,17 +484,17 @@ test a_single_die_bound_keeps_only_the_lowest_face =
 ///> zig
 ///> gleam
 ///> pascal
-test fresh_rerolls_every_die_after_a_rejection =
+:# fresh_rerolls_every_die_after_a_rejection =
     roll_value Fresh 20i32 (replayed [ Six; Six; Two; One ])
     |> _assert_eq 2i32
 
 ///> zig
-test a_source_without_draw_face_cannot_roll fails ETY - InstanceNotFound "draw_face" =
+:# a_source_without_draw_face_cannot_roll fails ETY - InstanceNotFound "draw_face" =
     roll_value Fresh 6i32 (bound 6i32)
 
-:~ ^ hashed_values (left : i32) (source : hash_faces keccak.spiral_keccak) (acc : list u64) : list u64 =
+:~ ^ hashed_values (left : i32) (source : hash_faces keccak::spiral_keccak) (acc : list u64) : list u64 =
     ? left <= 0
-    ?> listm.rev acc
+    ?> listm::rev acc
     |:
         ?= bound_of 2000u64 ?|
         | Ok b =>
@@ -511,16 +511,16 @@ test a_source_without_draw_face_cannot_roll fails ETY - InstanceNotFound "draw_f
 ///> zig
 ///> gleam
 ///> pascal
-test a_keccak_stream_rolls_the_same_values_on_every_backend =
+:# a_keccak_stream_rolls_the_same_values_on_every_backend =
     := ~seed_size = 3i32
-    := seed : array u8 = bytes.counting seed_size
-    hashed_values 6 (hashed keccak.spiral_keccak seed) []
+    := seed : array u8 = bytes::counting seed_size
+    hashed_values 6 (hashed keccak::spiral_keccak seed) []
     |> _assert_eq [ 1295u64; 295; 1135; 1360; 1663; 1972 ]
 
 :~ ^ histogram_misses (policy : reroll) (max : i32) (draws : i32) (seen : list i32) : i32 =
     ? draws <= 0 ?>
-        listm'.init_series 1i32 max 1i32
-        |> listm.fold (\ misses v => ? listm.fold (\ found x => found || x = v) !- seen ?> misses |: misses + 1) 0i32
+        listm'::init_series 1i32 max 1i32
+        |> listm::fold (\ misses v => ? listm::fold (\ found x => found || x = v) !- seen ?> misses |: misses + 1) 0i32
     |:
         := value = roll_value policy max system
         ? value < 1 || value > max ?> -1i32 |: histogram_misses policy max (draws - 1) (value :: seen)
@@ -530,7 +530,7 @@ test a_keccak_stream_rolls_the_same_values_on_every_backend =
 ///> typescript
 ///> python
 ///> lua
-test system_rolls_cover_every_value_and_stay_in_range =
+:# system_rolls_cover_every_value_and_stay_in_range =
     := ~draws = 3000i32
     (
         histogram_misses Fresh 10i32 draws [],
@@ -595,14 +595,14 @@ test system_rolls_cover_every_value_and_stay_in_range =
 ///> zig
 ///> gleam
 ///> pascal
-test recycling_is_exact_over_every_three_dice_sequence =
+:# recycling_is_exact_over_every_three_dice_sequence =
     := ~five = 5i32
     (outcome_spread five, outcome_spread (five + 2), outcome_spread (five * 4))
     |> _assert_eq ((43i32, 43i32, 1i32), (30i32, 30i32, 6i32), (10i32, 10i32, 16i32))
 
-:~ ^ recycled_values (left : i32) (source : hash_faces keccak.spiral_keccak) (acc : list u64) : list u64 =
+:~ ^ recycled_values (left : i32) (source : hash_faces keccak::spiral_keccak) (acc : list u64) : list u64 =
     ? left <= 0
-    ?> listm.rev acc
+    ?> listm::rev acc
     |:
         ?= bound_of 2000u64 ?|
         | Ok b =>
@@ -619,13 +619,13 @@ test recycling_is_exact_over_every_three_dice_sequence =
 ///> zig
 ///> gleam
 ///> pascal
-test a_recycled_keccak_stream_rolls_the_same_values_on_every_backend =
+:# a_recycled_keccak_stream_rolls_the_same_values_on_every_backend =
     := ~seed_size = 3i32
-    recycled_values 6 (hashed keccak.spiral_keccak (bytes.counting seed_size)) []
+    recycled_values 6 (hashed keccak::spiral_keccak (bytes::counting seed_size)) []
     |> _assert_eq [ 321u64; 1537; 145; 1654; 1384; 761 ]
 
 :~ ^ faces_drawn
-    (policy : reroll) (b : bound u64) (left : i32) (source : counted (hash_faces keccak.spiral_keccak))
+    (policy : reroll) (b : bound u64) (left : i32) (source : counted (hash_faces keccak::spiral_keccak))
     : i32
     =
     ? left <= 0
@@ -635,7 +635,7 @@ test a_recycled_keccak_stream_rolls_the_same_values_on_every_backend =
         faces_drawn policy b (left - 1) source
 
 := faces_for (policy : reroll) (max : u64) : i32 =
-    := source = counted { inner = hashed keccak.spiral_keccak (bytes.counting 3i32); drawn = 0 }
+    := source = counted { inner = hashed keccak::spiral_keccak (bytes::counting 3i32); drawn = 0 }
     ?= bound_of max ?|
     | Ok b => faces_drawn policy b 20 source
     | Error _ => -1
@@ -649,7 +649,7 @@ test a_recycled_keccak_stream_rolls_the_same_values_on_every_backend =
 ///> zig
 ///> gleam
 ///> pascal
-test recycling_draws_fewer_dice_than_rerolling =
+:# recycling_draws_fewer_dice_than_rerolling =
     := ~max = 2000u64
     (
         faces_for Fresh max,
@@ -670,7 +670,7 @@ test recycling_draws_fewer_dice_than_rerolling =
 ///> zig
 ///> gleam
 ///> pascal
-test recycling_reaches_the_largest_bound_without_overflow =
+:# recycling_reaches_the_largest_bound_without_overflow =
     roll_value Recycle 4738381338321616896u64 (replayed [ Six ])
     |> _assert_eq 4738381338321616896u64
 
@@ -679,26 +679,26 @@ test recycling_reaches_the_largest_bound_without_overflow =
     (conv n - 1 + max) % max + 1 |> conv
 
 := rotate_numbers max items =
-    items |> stream.map (rotate_number max)
+    items |> stream::map (rotate_number max)
 
 ///> rust
 ///> fsharp
 ///> typescript
-test rotate_numbers =
-    listm'.init_series -1 14 1i32
-    |> stream.from_list
+:# rotate_numbers =
+    listm'::init_series -1 14 1i32
+    |> stream::from_list
     |> rotate_numbers 6
-    |> stream.to_list
+    |> stream::to_list
     |> _assert_eq [ 5; 6; 1; 2; 3; 4; 5; 6; 1; 2; 3; 4; 5; 6; 1; 2 ]
 
 /// ## create_sequential_roller
 := create_sequential_roller list =
-    := s = list |> listm.rev |> listm.append list |> stream.from_list |> stream.memoize
+    := s = list |> listm::rev |> listm::append list |> stream::from_list |> stream::memoize
     := current_index = mut 0i64
     := acc = mut 1
     := len = mut -1
     :~ ^ 루프 () =
-        ?= s () |> stream.try_item *current_index ?|
+        ?= s () |> stream::try_item *current_index ?|
         | Some item =>
             current_index <- *current_index + 1
             item
@@ -716,10 +716,10 @@ test rotate_numbers =
 ///> rust
 ///> fsharp
 ///> typescript
-test create_sequential_roller =
+:# create_sequential_roller =
     := sequential_roll = create_sequential_roller [ 1i32; 2; 3; 4 ]
 
-    arraym.init 50i32 (ignore >> sequential_roll)
+    arraym::init 50i32 (ignore >> sequential_roll)
     |> _assert_eq (;[ 1; 2; 3; 4; 4; 3; 2; 1; 2; 3; 4; 4; 3; 2; 1; 3; 4; 4; 3; 2; 1; 4; 4; 3; 2; 1;
     4; 3; 2; 1; 3; 2; 1; 2; 1; 1; 1; 2; 3; 4; 4; 3; 2; 1; 2; 3; 4; 4; 3; 2 ] : array i32)
 
@@ -730,7 +730,7 @@ test create_sequential_roller =
 ///> rust
 ///> fsharp
 ///> typescript
-test roll_progressively =
+:# roll_progressively =
     := sequential_roll = create_sequential_roller [ 5u8; 4; 4; 5; 1 ]
     roll_progressively sequential_roll !- 2000i32
     |> _assert_eq 995
@@ -738,7 +738,7 @@ test roll_progressively =
 ///> rust
 ///> fsharp
 ///> typescript
-test roll_progressively_2 =
+:# roll_progressively_2 =
     := sequential_roll = create_sequential_roller [ 5u8; 4; 4; 5; 2 ]
     roll_progressively sequential_roll !- 2000i32
     |> _assert_eq 1678
@@ -752,7 +752,7 @@ test roll_progressively_2 =
     0i32
 
 := main () =
-    := rotate_numbers' : i64 -> stream.stream u8 -> stream.stream u8 =
+    := rotate_numbers' : i64 -> stream::stream u8 -> stream::stream u8 =
         rotate_numbers
 
     := create_sequential_roller' :
@@ -772,11 +772,11 @@ test roll_progressively_2 =
     := roll_within_bounds' :
         u64
         -> list u8
-        -> optionm'.option' u64
+        -> optionm'::option' u64
         =
         \ a b =>
             roll_within_bounds a b
-            |> optionm'.box
+            |> optionm'::box
 
     backend_switch {
         Fsharp = \ () => export "rotate_numbers" rotate_numbers'
@@ -804,8 +804,8 @@ test roll_progressively_2 =
     } : ()
     backend_switch {
         Fsharp = \ () => export "main" main
-        Rust = \ () => main (;[] |> am'.base) |> ignore
-        Python = \ () => main (;[] |> am'.base) |> ignore
-        TypeScript = \ () => main (;[] |> am'.base) |> ignore
+        Rust = \ () => main (;[] |> am'::base) |> ignore
+        Python = \ () => main (;[] |> am'::base) |> ignore
+        TypeScript = \ () => main (;[] |> am'::base) |> ignore
         C = \ () => ()
     } : ()

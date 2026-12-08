@@ -17,21 +17,17 @@ Write-Output "dice/lib/build.ps1 / ScriptDir: $ScriptDir / ResolvedScriptDir: $R
 
 $projectName = "dice"
 
-$livebook = Join-Path ($env:SPIRAL_CELLS_ROOT ? $env:SPIRAL_CELLS_ROOT : (Join-Path $ResolvedScriptDir "../deps/spiral/apps/cells")) "spi/run_notebook.ps1"
+$livebook = @('', 'spi/' | ForEach-Object { Join-Path ($env:SPIRAL_CELLS_ROOT ? $env:SPIRAL_CELLS_ROOT : ((Test-Path ($cellsBesideRig = Join-Path $ResolvedScriptDir "../../rig/apps/cells")) ? $cellsBesideRig : (Join-Path $ResolvedScriptDir "../deps/spiral/apps/cells"))) "${_}run_notebook.ps1" } | Where-Object { Test-Path $_ } | Select-Object -First 1 -OutVariable cellsRunner)[0]
 $spi = Join-Path $ResolvedScriptDir "$projectName.spi"
 $ipynb = Join-Path $ResolvedScriptDir "$projectName.spi.ipynb"
 if (!$fast -and !$SkipNotebook) {
     { pwsh -NoProfile -File $livebook --path $spi --livemd --output-path $ipynb } | Invoke-Block -Retries 3
-    $cells = Split-Path (Split-Path $livebook -Parent) -Parent
-    $mix = if ($IsWindows) { Join-Path (Split-Path (Get-Command mix).Source -Parent) 'mix.bat' } else { (Get-Command mix).Source }
-    $env:SPIRAL_CELLS_DICE_ROOT = (Resolve-Path (Join-Path $ResolvedScriptDir '..')).Path
-    Push-Location $cells
-    try { $roundTrip = @(& $mix test test/spiral/document_test.exs --only dice_corpus 2>&1 | ForEach-Object { "$_" }); $roundTripExit = $LASTEXITCODE }
-    finally { Pop-Location }
-    $roundTrip | Select-Object -Last 4 | ForEach-Object { Write-Output "dice/lib/build.ps1 / document round trip / $_" }
-    if ($roundTripExit -ne 0 -or -not ($roundTrip -match '\b[1-9]\d* tests?, 0 failures|^Result: [1-9]\d* passed\b')) {
-        throw "CELLS-FAILED dice/lib / the document round trip over this checkout exited $roundTripExit or ran no test"
-    }
+    $view, $back = 'livemd', 'spi' | ForEach-Object { Join-Path ([IO.Path]::GetTempPath()) "dice-round-trip-$PID.$_" }
+    { pwsh -NoProfile -File $livebook --path $spi --livemd-path $view --export-only } | Invoke-Block
+    { pwsh -NoProfile -File $livebook --path $view --export-only --with-tests --spi-path $back } | Invoke-Block
+    $same = (Get-Content $spi -Raw).Replace("`r`n", "`n") -ceq (Get-Content $back -Raw).Replace("`r`n", "`n")
+    Remove-Item $view, $back -ErrorAction Ignore
+    if (!$same) { throw "CELLS-FAILED dice/lib / $projectName.spi does not come back unchanged from its Livebook view" }
 }
 
 if (!(BuildSpiral "$projectName.spi" "$projectName.fsx" "dice/lib" -Backend Fsharp)) {

@@ -5,7 +5,7 @@
 :< digest
 
 /// # dice_contract
-test dice_contract static =
+:# dice_contract static =
     :< testing
 
 /// ## entropy
@@ -37,8 +37,8 @@ test dice_contract static =
 := part_bytes \* t. (x : t) : array u8 =
     ~>
         ?: t ?|
-        | u64 => bytes.le_u64 x
-        | string => bytes.utf8 x
+        | u64 => bytes::le_u64 x
+        | string => bytes::utf8 x
         | array u8 => x
 
 := part_text \* t. (x : t) : string =
@@ -46,10 +46,10 @@ test dice_contract static =
         ?: t ?|
         | u64 => u64_text x
         | string => x
-        | array u8 => bytes.hex x
+        | array u8 => bytes::hex x
 
 := entropy_bytes (e : entropy) : array u8 =
-    bytes.concat (
+    bytes::concat (
         ~>
             real_core::record_type_fold_back
                 (\ key => \* field. acc => (::) `(array u8) (part_bytes `field (e key)) acc)
@@ -65,7 +65,7 @@ test dice_contract static =
             )
             `entropy
             (Nil `(string * string))
-    |> listm.fold \ (first, acc) (name, value) =>
+    |> listm::fold \ (first, acc) (name, value) =>
             !-, acc ++# (? first ?> "" |: "; ") ++# name ++# " = " ++# value
         (!+, "")
     |> snd
@@ -79,26 +79,26 @@ test dice_contract static =
 
 :+ read_entropy host =
     \ _ (call : call) =>
-        := low, high = near.host_account_balance_words ()
+        := low, high = near::host_account_balance_words ()
         {
             account_balance_high = high
             account_balance_low = low
-            block_height = near.host_block_height ()
-            block_timestamp = near.host_block_timestamp ()
-            epoch_height = near.host_epoch_height ()
-            key = call.key
-            predecessor = near.host_predecessor ()
-            proof = call.proof
-            seed = near.host_random_seed ()
-            seeds = call.seeds
-            signer = near.host_signer ()
+            block_height = near::host_block_height ()
+            block_timestamp = near::host_block_timestamp ()
+            epoch_height = near::host_epoch_height ()
+            key = call::key
+            predecessor = near::host_predecessor ()
+            proof = call::proof
+            seed = near::host_random_seed ()
+            seeds = call::seeds
+            signer = near::host_signer ()
         }
 
 :+ fail_with host =
-    \ _ text => near.panic text
+    \ _ text => near::panic text
 
 :+ digest_with host =
-    \ _ digest => near.host_keccak512 digest
+    \ _ digest => near::host_keccak512 digest
 
 :! fixture =
     {
@@ -113,26 +113,26 @@ test dice_contract static =
 
 :+ read_entropy fixture =
     \ (fixture f) (call : call) =>
-        := low, high = f.account_balance
+        := low, high = f::account_balance
         {
             account_balance_high = high
             account_balance_low = low
-            block_height = f.block_height
-            block_timestamp = f.block_timestamp
-            epoch_height = f.epoch_height
-            key = call.key
-            predecessor = f.predecessor
-            proof = call.proof
-            seed = f.seed
-            seeds = call.seeds
-            signer = f.signer
+            block_height = f::block_height
+            block_timestamp = f::block_timestamp
+            epoch_height = f::epoch_height
+            key = call::key
+            predecessor = f::predecessor
+            proof = call::proof
+            seed = f::seed
+            seeds = call::seeds
+            signer = f::signer
         }
 
 :+ fail_with fixture =
     \ _ text => failwith text
 
 :+ digest_with fixture =
-    \ _ digest => keccak.keccak512 digest |> keccak.digest_bytes
+    \ _ digest => keccak::keccak512 digest |> keccak::digest_bytes
 
 := sample_fixture () : fixture =
     fixture {
@@ -141,12 +141,12 @@ test dice_contract static =
         block_timestamp = 1700000000000000000u64
         epoch_height = 3u64
         predecessor = "alice.near"
-        seed = bytes.repeated 32i32 7u8
+        seed = bytes::repeated 32i32 7u8
         signer = "alice.near"
     }
 
 := sample_call (key : string) : call =
-    { key = key; proof = ""; seeds = bytes.counting 4i32 }
+    { key = key; proof = ""; seeds = bytes::counting 4i32 }
 
 ///> rust
 ///> fsharp
@@ -157,14 +157,14 @@ test dice_contract static =
 ///> zig
 ///> gleam
 ///> pascal
-test entropy_bytes_follow_the_field_order_of_the_record =
+:# entropy_bytes_follow_the_field_order_of_the_record =
     := ~key = "k"
     read_entropy (sample_fixture ()) (sample_call key)
     |> entropy_bytes
-    |> keccak.keccak512
-    |> keccak.digest_bytes
-    |> bytes.hex
-    |> sm'.slice 0i32 15i32
+    |> keccak::keccak512
+    |> keccak::digest_bytes
+    |> bytes::hex
+    |> sm'::slice 0i32 15i32
     |> _assert_eq "0e10e94fc9dfb460"
 
 ///> rust
@@ -176,7 +176,7 @@ test entropy_bytes_follow_the_field_order_of_the_record =
 ///> zig
 ///> gleam
 ///> pascal
-test entropy_text_names_every_field_once =
+:# entropy_text_names_every_field_once =
     := ~key = "k"
     read_entropy (sample_fixture ()) (sample_call key)
     |> entropy_text
@@ -200,9 +200,9 @@ test entropy_text_names_every_field_once =
 
 :| roll_state phase =
     | Requested :: u64 * call -> roll_state requested
-    | Bounded :: lib.dice.bound u64 * call -> roll_state bounded
-    | Gathered :: lib.dice.bound u64 * entropy -> roll_state gathered
-    | Hashed :: lib.dice.bound u64 * entropy * array u8 -> roll_state hashed
+    | Bounded :: lib::dice::bound u64 * call -> roll_state bounded
+    | Gathered :: lib::dice::bound u64 * entropy -> roll_state gathered
+    | Hashed :: lib::dice::bound u64 * entropy * array u8 -> roll_state hashed
     | Rolled :: u64 * entropy * array u8 -> roll_state rolled
 
 :| roll_step from to =
@@ -219,9 +219,9 @@ test entropy_text_names_every_field_once =
     ?= state ?|
     | Requested (max, call) =>
         := b =
-            ?= lib.dice.bound_of max ?|
+            ?= lib::dice::bound_of max ?|
             | Ok b => b
-            | Error e => fail_with chain ("dice_contract.generate_random_number / " ++# lib.dice.bound_error_text e)
+            | Error e => fail_with chain ("dice_contract.generate_random_number / " ++# lib::dice::bound_error_text e)
         Bounded (b, call)
 
 := gather \* c {read_entropy}. (chain : c) (state : roll_state bounded) : roll_state gathered =
@@ -235,7 +235,7 @@ test entropy_text_names_every_field_once =
 := draw \* c {digest_with}. (chain : c) (state : roll_state hashed) : roll_state rolled =
     ?= state ?|
     | Hashed (b, e, digest) =>
-        := value, _ = lib.dice.roll lib.dice.Recycle b (lib.dice.hashed chain digest)
+        := value, _ = lib::dice::roll lib::dice::Recycle b (lib::dice::hashed chain digest)
         Rolled (value, e, digest)
 
 := run_step \* from to c {read_entropy; fail_with; digest_with}.
@@ -281,7 +281,7 @@ test entropy_text_names_every_field_once =
 ///> zig
 ///> gleam
 ///> pascal
-test a_fixture_rolls_the_same_number_on_every_backend =
+:# a_fixture_rolls_the_same_number_on_every_backend =
     := ~max = 2000u64
     (
         generate (sample_fixture ()) (sample_call "k") max |> rolled_value,
@@ -293,92 +293,92 @@ test a_fixture_rolls_the_same_number_on_every_backend =
 ///> fsharp
 ///> typescript
 ///> python
-test the_bound_is_checked_before_anything_is_gathered =
+:# the_bound_is_checked_before_anything_is_gathered =
     := ~max = 0u64
     \ () => generate (sample_fixture ()) (sample_call "k") max |> rolled_value |> ignore
     |> _throws
-    |> optionm.map (
-        sm'.format_exception >> sm'.contains "dice_contract.generate_random_number / max must be at least 1"
+    |> optionm::map (
+        sm'::format_exception >> sm'::contains "dice_contract.generate_random_number / max must be at least 1"
     )
     |> _assert_eq (Some !+)
 
 ///> zig
-test a_plan_cannot_draw_before_hashing fails ETY - TermError "Unification failure" =
+:# a_plan_cannot_draw_before_hashing fails ETY - TermError "Unification failure" =
     := plan : roll_plan requested rolled = Then (\? (Step CheckBound, Then (\? (Step Gather, Step Draw))))
     0i32
 
 ///> zig
-test a_plan_cannot_gather_before_the_bound_is_checked fails ETY - TermError "Unification failure" =
+:# a_plan_cannot_gather_before_the_bound_is_checked fails ETY - TermError "Unification failure" =
     := plan : roll_plan requested rolled =
         Then (\? (Step Gather, Then (\? (Step CheckBound, Then (\? (Step Hash, Step Draw))))))
     0i32
 
 ///> zig
-test a_rolled_state_cannot_be_rolled_again fails ETY - TermError "Unification failure" =
+:# a_rolled_state_cannot_be_rolled_again fails ETY - TermError "Unification failure" =
     := again (state : roll_state rolled) : roll_state rolled = draw (sample_fixture ()) state
     0i32
 
 /// ## seeds
-:= new () : u32 * am'.vec u8 =
-    3u32, (([] : list u8) |> am'.new_vec)
+:= new () : u32 * am'::vec u8 =
+    3u32, (([] : list u8) |> am'::new_vec)
 
-:= max_seeds () : convert.unativeint =
-    100i32 |> convert.convert
+:= max_seeds () : convert::unativeint =
+    100i32 |> convert::convert
 
-:= trim_seeds (seeds : rust.ref (rust.mut' (am'.vec u8))) : am'.vec u8 =
-    := len : u64 = seeds |> am'.vec_ref_len |> convert.convert
-    := max : u64 = max_seeds () |> convert.convert
+:= trim_seeds (seeds : rust::ref (rust::mut' (am'::vec u8))) : am'::vec u8 =
+    := len : u64 = seeds |> am'::vec_ref_len |> convert::convert
+    := max : u64 = max_seeds () |> convert::convert
     := excess = ? len > max ?> len - max |: 0u64
-    seeds |> am'.vec_drain_front (excess |> convert.convert)
+    seeds |> am'::vec_drain_front (excess |> convert::convert)
 
-:= contribute_seed (seeds : rust.ref (rust.mut' (am'.vec u8))) (seed : am'.vec u8) : () =
-    := seed_len = seed |> am'.vec_len
-    seeds |> am'.vec_extend_from_slice seed
+:= contribute_seed (seeds : rust::ref (rust::mut' (am'::vec u8))) (seed : am'::vec u8) : () =
+    := seed_len = seed |> am'::vec_len
+    seeds |> am'::vec_extend_from_slice seed
     := seed_excess = seeds |> trim_seeds
     trace Debug
         \ () => "dice_contract.contribute_seed"
-        \ () => { seed_len seed_excess = seed_excess |> crypto.hex_of_vec }
+        \ () => { seed_len seed_excess = seed_excess |> crypto::hex_of_vec }
     trace_flush ()
 
 ///> rust
-test contribute_seed_keeps_the_newest_hundred_bytes =
-    := seeds = ([] : list u8) |> am'.new_vec |> rust.to_ref_mut
-    listm'.init_series 1i32 120 1 |> listm.map convert.u8 |> am'.new_vec |> contribute_seed seeds
-    ((seeds |> rust.len : u32), (seeds |> am'.vec_ref_len |> convert.convert : u64))
+:# contribute_seed_keeps_the_newest_hundred_bytes =
+    := seeds = ([] : list u8) |> am'::new_vec |> rust::to_ref_mut
+    listm'::init_series 1i32 120 1 |> listm::map convert::u8 |> am'::new_vec |> contribute_seed seeds
+    ((seeds |> rust::len : u32), (seeds |> am'::vec_ref_len |> convert::convert : u64))
     |> _assert_eq (100u32, 100u64)
 
 /// ## generate_random_number
 := generate_random_number
-    (seeds : rust.ref (rust.mut' (am'.vec u8)))
-    (key : sm'.std_string)
-    (proof : sm'.std_string)
+    (seeds : rust::ref (rust::mut' (am'::vec u8)))
+    (key : sm'::std_string)
+    (proof : sm'::std_string)
     (max : u64)
     : u64
     =
     := call =
         {
-            key = key |> sm'.from_std_string
-            proof = proof |> sm'.from_std_string
-            seeds = seeds |> am'.vec_ref_to_array
+            key = key |> sm'::from_std_string
+            proof = proof |> sm'::from_std_string
+            seeds = seeds |> am'::vec_ref_to_array
         }
     ?= generate host call max ?|
     | Rolled (value, e, digest) =>
-        seeds |> am'.vec_extend_from_array digest
+        seeds |> am'::vec_extend_from_array digest
         seeds |> trim_seeds |> ignore
         trace Debug
-            \ () => "dice_contract.generate_random_number " ++# entropy_text e ++# "; hash = " ++# bytes.hex digest
+            \ () => "dice_contract.generate_random_number " ++# entropy_text e ++# "; hash = " ++# bytes::hex digest
             \ () => { max result = value }
         trace_flush ()
         value
 
-:= roll_within_bounds (max : u64) (rolls : am'.vec u8) : optionm'.option' u64 =
+:= roll_within_bounds (max : u64) (rolls : am'::vec u8) : optionm'::option' u64 =
     := result =
         rolls
-        |> am'.from_vec_base
-        |> am'.to_list_base'
-        |> listm'.unbox
-        |> lib.dice.roll_within_bounds max
-        |> optionm'.box
+        |> am'::from_vec_base
+        |> am'::to_list_base'
+        |> listm'::unbox
+        |> lib::dice::roll_within_bounds max
+        |> optionm'::box
     trace Debug
         \ () => "dice_contract.roll_within_bounds"
         \ () => { max rolls = #?*rolls; result = #?*result }
@@ -394,18 +394,18 @@ test contribute_seed_keeps_the_newest_hundred_bytes =
     : ()
 
 ///> rust -d "near-sdk={version='=5.30.1',features=['unit-testing']}" -d near-token
-test the_host_reads_the_chain_the_fixture_describes =
+:# the_host_reads_the_chain_the_fixture_describes =
     mocked_chain ()
     := host_entropy = read_entropy host (sample_call "k")
     := fixture_entropy = read_entropy (sample_fixture ()) (sample_call "k")
     (
         entropy_text host_entropy = entropy_text fixture_entropy,
-        entropy_bytes host_entropy |> bytes.hex = (entropy_bytes fixture_entropy |> bytes.hex)
+        entropy_bytes host_entropy |> bytes::hex = (entropy_bytes fixture_entropy |> bytes::hex)
     )
     |> _assert_eq (!+, !+)
 
 ///> rust -d "near-sdk={version='=5.30.1',features=['unit-testing']}" -d near-token
-test the_host_rolls_what_the_fixture_rolls =
+:# the_host_rolls_what_the_fixture_rolls =
     mocked_chain ()
     (
         generate host (sample_call "k") 2000u64 |> rolled_value,
@@ -414,34 +414,34 @@ test the_host_rolls_what_the_fixture_rolls =
     |> _assert_eq (1646u64, 1646u64)
 
 ///> rust -d "near-sdk={version='=5.30.1',features=['unit-testing']}" -d near-token
-test the_host_keccak_is_the_spiral_keccak =
+:# the_host_keccak_is_the_spiral_keccak =
     mocked_chain ()
     := ~size = 150i32
-    := message = bytes.counting size
-    near.host_keccak512 message |> bytes.hex
-    |> _assert_eq (keccak.keccak512 message |> keccak.digest_bytes |> bytes.hex)
+    := message = bytes::counting size
+    near::host_keccak512 message |> bytes::hex
+    |> _assert_eq (keccak::keccak512 message |> keccak::digest_bytes |> bytes::hex)
 
 ///> rust -d "near-sdk={version='=5.30.1',features=['unit-testing']}" -d near-token
-test generate_random_number_appends_the_hash_to_the_seeds =
+:# generate_random_number_appends_the_hash_to_the_seeds =
     mocked_chain ()
-    := seeds = ([] : list u8) |> am'.new_vec |> rust.to_ref_mut
-    := key = "k" |> sm'.to_std_string
-    := proof = "" |> sm'.to_std_string
+    := seeds = ([] : list u8) |> am'::new_vec |> rust::to_ref_mut
+    := key = "k" |> sm'::to_std_string
+    := proof = "" |> sm'::to_std_string
     := first = generate_random_number seeds key proof 2000u64
-    := after_first : u64 = seeds |> am'.vec_ref_len |> convert.convert
+    := after_first : u64 = seeds |> am'::vec_ref_len |> convert::convert
     := second = generate_random_number seeds key proof 2000u64
-    := after_second : u64 = seeds |> am'.vec_ref_len |> convert.convert
+    := after_second : u64 = seeds |> am'::vec_ref_len |> convert::convert
     (first, after_first, second, after_second)
     |> _assert_eq (762u64, 64u64, 1614u64, 100u64)
 
 ///> rust -d "near-sdk={version='=5.30.1',features=['unit-testing']}" -d near-token
-test the_host_glue_pins_its_gas =
+:# the_host_glue_pins_its_gas =
     mocked_chain ()
     := used () : u64 = $'near_sdk::env::used_gas().as_gas()' : u64
     := start = used ()
-    := seed = near.host_random_seed ()
+    := seed = near::host_random_seed ()
     := after_seed = used ()
-    := digest = near.host_keccak512 (bytes.counting 150i32)
+    := digest = near::host_keccak512 (bytes::counting 150i32)
     := after_hash = used ()
     := state = generate host (sample_call "k") 2000u64
     := after_roll = used ()
@@ -508,7 +508,7 @@ test the_host_glue_pins_its_gas =
         """
     export
         "dice_contract_new"
-        ((\ () => := () = quiet () ;; new ()) : () -> u32 * am'.vec u8)
+        ((\ () => := () = quiet () ;; new ()) : () -> u32 * am'::vec u8)
 
 := seed_methods () : () =
     global """
@@ -528,7 +528,7 @@ test the_host_glue_pins_its_gas =
             \ (seeds, seed) =>
                 := () = quiet ()
                 contribute_seed seeds seed
-            : rust.ref (rust.mut' (am'.vec u8)) * am'.vec u8 -> ()
+            : rust::ref (rust::mut' (am'::vec u8)) * am'::vec u8 -> ()
         )
 
 := roll_methods () : () =
@@ -546,7 +546,7 @@ test the_host_glue_pins_its_gas =
             \ (seeds, key, proof, max) =>
                 := () = quiet ()
                 generate_random_number seeds key proof max
-            : rust.ref (rust.mut' (am'.vec u8)) * sm'.std_string * sm'.std_string * u64 -> u64
+            : rust::ref (rust::mut' (am'::vec u8)) * sm'::std_string * sm'::std_string * u64 -> u64
         )
 
 := bound_methods () : () =
@@ -571,11 +571,11 @@ test the_host_glue_pins_its_gas =
             \ (max, rolls) =>
                 := () = quiet ()
                 roll_within_bounds max rolls
-            : u64 * am'.vec u8 -> optionm'.option' u64
+            : u64 * am'::vec u8 -> optionm'::option' u64
         )
 
 := main_native () : () =
-    near.bump_allocator ()
+    near::bump_allocator ()
     state_struct ()
     legacy_state ()
     init_methods ()
